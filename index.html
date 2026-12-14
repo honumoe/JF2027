@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  >
+
+  <meta name="theme-color" content="#ffffff">
+
+  <meta
+    name="description"
+    content="ジャンプフェスタ2027 新テニスの王子様グッズ買い物リスト"
+  >
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./style.css">
+
+  <title>JF2027 SHOPPING LIST</title>
+</head>
+
+<body>
+
+<!-- ==================================================
+  ヘッダー
+================================================== -->
+
+<header class="app-header">
+
+  <div>
+    <p class="eyebrow">JUMP FESTA 2027</p>
+    <h1>SHOPPING LIST</h1>
+    <p class="header-subtitle">新テニスの王子様</p>
+  </div>
+
+  <button
+    class="icon-button"
+    onclick="openSettings()"
+    aria-label="設定"
+    type="button"
+  >
+    ⚙
+  </button>
+
+</header>
+
+
+<!-- ==================================================
+  メイン
+================================================== -->
+
+<main id="app">
+
+
+  <!-- ================================================
+    01 買い物ページ
+  ================================================ -->
+
+  <section id="shopping" class="page active">
+
+    <!-- 全体合計 -->
+
+    <div class="total-card">
+
+      <p>購入予定総額</p>
+
+      <strong id="grandTotal">0円</strong>
+
+      <div class="total-sub">
+
+        <span>商品代＋送料</span>
+
+        <span id="productCount">0商品</span>
+
+      </div>
+
+      <div class="total-sub">
+        <span>商品代</span>
+        <span id="productSubtotal">0円</span>
+      </div>
+
+      <div class="total-sub">
+        <span>送料</span>
+        <span id="shippingTotal">未設定</span>
+      </div>
+
+    </div>
+
+
+    <!-- 現地・通販切り替え -->
+
+    <div class="mode-switch">
+
+      <button
+        class="mode-button active"
+        data-mode="venue"
+        type="button"
+      >
+        🏬 現地向け
+      </button>
+
+      <button
+        class="mode-button"
+        data-mode="online"
+        type="button"
+      >
+        📦 通販向け
+      </button>
+
+    </div>
+
+
+    <!-- 商品検索・絞り込み -->
+
+    <div class="filter-area">
+
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="商品名・キャラクターで検索"
+        autocomplete="off"
+      >
+
+      <div class="filter-row">
+
+        <select id="companyFilter">
+          <option value="">すべての企業</option>
+        </select>
+
+        <select id="characterFilter">
+          <option value="">すべてのキャラクター</option>
+        </select>
+
+      </div>
+
+
+      <div class="filter-row">
+
+        <select id="priorityFilter">
+
+          <option value="">すべての優先順位</option>
+
+          <option value="1">最優先</option>
+
+          <option value="2">できれば購入</option>
+
+          <option value="3">余裕があれば</option>
+
+        </select>
+
+
+        <select id="sortFilter">
+
+          <option value="priority">優先順位順</option>
+
+          <option value="company">企業順</option>
+
+          <option value="priceAsc">価格が安い順</option>
+
+          <option value="priceDesc">価格が高い順</option>
+
+          <option value="character">キャラクター順</option>
+
+        </select>
+
+      </div>
+
+
+      <label class="check-label">
+
+        <input
+          type="checkbox"
+          id="selectedOnly"
+        >
+
+        選択した商品だけ表示
+
+      </label>
+
+
+      <label class="check-label">
+
+        <input
+          type="checkbox"
+          id="unboughtOnly"
+        >
+
+        未購入商品だけ表示
+
+      </label>
+
+
+      <label class="check-label">
+
+        <input
+          type="checkbox"
+          id="favoritesOnly"
+        >
+
+        お気に入りだけ表示
+
+      </label>
+
+    </div>
+
+
+    <!-- 商品一覧 -->
+
+    <div
+      id="productList"
+      class="product-list"
+    ></div>
+
+
+    <!-- 購入明細 -->
+
+    <section class="inner-section">
+
+      <div class="section-heading">
+
+        <h2>購入明細</h2>
+
+        <p>現在選択している購入区分の商品</p>
+
+      </div>
+
+      <div id="purchaseList"></div>
+
+    </section>
+
+  </section>
+
+
+
+  <!-- ================================================
+    02 特典ページ
+  ================================================ -->
+
+  <section id="gifts" class="page">
+
+    <div class="section-heading">
+
+      <h2>特典管理</h2>
+
+      <p>企業ごとの特典獲得状況</p>
+
+    </div>
+
+
+    <div id="giftList"></div>
+
+
+    <div class="notice">
+
+      特典条件が未確認の企業は、公式情報を確認してから
+      特典枚数を確定してください。
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ================================================
+    03 友達・代行購入ページ
+  ================================================ -->
+
+  <section id="friends" class="page">
+
+    <div class="section-heading">
+
+      <h2>代行購入管理</h2>
+
+      <p>友達ごとの購入商品と金額</p>
+
+    </div>
+
+
+    <!-- 友達追加 -->
+
+    <div class="add-friend">
+
+      <input
+        id="friendName"
+        type="text"
+        placeholder="友達の名前を入力"
+        maxlength="30"
+      >
+
+      <button
+        onclick="addFriend()"
+        type="button"
+      >
+        追加
+      </button>
+
+    </div>
+
+
+    <!-- 友達一覧 -->
+
+    <div id="friendList"></div>
+
+
+    <!-- 友達別集計 -->
+
+    <div class="section-heading">
+
+      <h3>友達別購入金額</h3>
+
+    </div>
+
+    <div id="friendSummary"></div>
+
+
+    <!-- 友達管理 -->
+
+    <div id="friendManagement"></div>
+
+  </section>
+
+
+
+  <!-- ================================================
+    04 金額集計ページ
+  ================================================ -->
+
+  <section id="summary" class="page">
+
+    <div class="section-heading">
+
+      <h2>金額集計</h2>
+
+      <p>企業別・通販サイト別の合計</p>
+
+    </div>
+
+
+    <!-- 企業別集計 -->
+
+    <div id="summaryList"></div>
+
+    <div id="companySummary"></div>
+
+
+    <!-- 全体集計 -->
+
+    <div class="section-heading">
+
+      <h3>全体合計</h3>
+
+    </div>
+
+    <div id="grandTotalSummary"></div>
+
+
+    <!-- 通販送料 -->
+
+    <div class="section-heading">
+
+      <h3>通販送料設定</h3>
+
+      <p>ショップごとに送料を入力</p>
+
+    </div>
+
+    <div id="shippingSettings"></div>
+
+
+    <p class="notice">
+
+      送料が未確認の場合は、確定した金額として扱わないでください。
+
+    </p>
+
+  </section>
+
+
+
+  <!-- ================================================
+    05 画像・データ出力ページ
+  ================================================ -->
+
+  <section id="export" class="page">
+
+    <div class="section-heading">
+
+      <h2>画像・データ出力</h2>
+
+      <p>買い物リストを保存・共有</p>
+
+    </div>
+
+
+    <!-- 画像出力 -->
+
+    <div class="export-actions">
+
+      <button
+        onclick="exportList('all')"
+        type="button"
+      >
+        全体を画像保存
+      </button>
+
+      <button
+        onclick="exportList('venue')"
+        type="button"
+      >
+        現地用を画像保存
+      </button>
+
+      <button
+        onclick="exportList('online')"
+        type="button"
+      >
+        通販用を画像保存
+      </button>
+
+    </div>
+
+
+    <!-- 友達別画像 -->
+
+    <div class="friend-export">
+
+      <label for="exportFriend">
+        友達別に出力
+      </label>
+
+      <select id="exportFriend">
+
+        <option value="">
+          友達を選択
+        </option>
+
+      </select>
+
+      <button
+        onclick="exportFriendList()"
+        type="button"
+      >
+        友達用画像を保存
+      </button>
+
+    </div>
+
+
+    <!-- 共有 -->
+
+    <div class="section-heading">
+
+      <h3>リスト共有</h3>
+
+    </div>
+
+    <div class="export-actions">
+
+      <button
+        onclick="sharePurchaseList('venue')"
+        type="button"
+      >
+        現地リストを共有
+      </button>
+
+      <button
+        onclick="sharePurchaseList('online')"
+        type="button"
+      >
+        通販リストを共有
+      </button>
+
+    </div>
+
+
+    <!-- JSONバックアップ -->
+
+    <div class="section-heading">
+
+      <h3>データ管理</h3>
+
+    </div>
+
+    <div class="export-actions">
+
+      <button
+        onclick="downloadBackup()"
+        type="button"
+      >
+        JSONバックアップ
+      </button>
+
+
+      <label class="file-button">
+
+        JSONを復元
+
+        <input
+          type="file"
+          id="backupImport"
+          accept=".json,application/json"
+          onchange="restoreBackup(event)"
+        >
+
+      </label>
+
+    </div>
+
+
+    <button
+      onclick="printPurchaseList()"
+      type="button"
+    >
+      印刷する
+    </button>
+
+
+    <p class="notice">
+
+      画像はPNG形式で保存されます。
+
+      友達に共有する場合は、画像をLINEなどで送信できます。
+
+    </p>
+
+  </section>
+
+
+</main>
+
+
+
+<!-- ==================================================
+  画像出力専用領域
+================================================== -->
+
+<div
+  id="exportArea"
+  class="export-area"
+  aria-hidden="true"
+></div>
+
+
+
+<!-- ==================================================
+  設定モーダル
+================================================== -->
+
+<div
+  id="settingsModal"
+  class="modal hidden"
+>
+
+  <div class="modal-content">
+
+    <button
+      class="modal-close"
+      onclick="closeSettings()"
+      aria-label="閉じる"
+      type="button"
+    >
+      ×
+    </button>
+
+
+    <h2>設定・データ管理</h2>
+
+
+    <button
+      onclick="downloadBackup()"
+      type="button"
+    >
+      バックアップを保存
+    </button>
+
+
+    <button
+      onclick="resetData()"
+      class="danger-button"
+      type="button"
+    >
+      購入リストを初期化
+    </button>
+
+
+    <p class="notice">
+
+      初期化すると購入予定・友達・選択内容が
+      消去されます。
+
+    </p>
+
+  </div>
+
+</div>
+
+
+
+<!-- ==================================================
+  スマホ下部ナビゲーション
+================================================== -->
+
+<nav class="bottom-nav">
+
+  <button
+    class="nav-button active"
+    data-page="shopping"
+    type="button"
+  >
+    <span>🛍</span>
+    買い物
+  </button>
+
+
+  <button
+    class="nav-button"
+    data-page="gifts"
+    type="button"
+  >
+    <span>🎁</span>
+    特典
+  </button>
+
+
+  <button
+    class="nav-button"
+    data-page="friends"
+    type="button"
+  >
+    <span>👥</span>
+    代行
+  </button>
+
+
+  <button
+    class="nav-button"
+    data-page="summary"
+    type="button"
+  >
+    <span>￥</span>
+    集計
+  </button>
+
+
+  <button
+    class="nav-button"
+    data-page="export"
+    type="button"
+  >
+    <span>▧</span>
+    出力
+  </button>
+
+</nav>
+
+
+
+<!-- ==================================================
+  JavaScript読み込み
+================================================== -->
+
+<!-- 画像出力ライブラリ -->
+
+<script
+  src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"
+></script>
+
+
+<!-- 商品・企業データ -->
+
+<script src="./data.js"></script>
+
+
+<!-- アプリ本体 -->
+
+<script src="./app.js"></script>
+
+
+</body>
+</html>
